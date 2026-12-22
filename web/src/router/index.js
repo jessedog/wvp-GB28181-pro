@@ -5,6 +5,7 @@ Vue.use(Router)
 
 /* Layout */
 import Layout from '@/layout'
+import eventRecordRoutes from './eventRecord'
 
 /**
  * Note: sub-menu only appear when route children.length >= 1
@@ -182,6 +183,7 @@ export const constantRoutes = [
       }
     ]
   },
+  ...eventRecordRoutes,
   {
     path: '/recordPlan',
     component: Layout,

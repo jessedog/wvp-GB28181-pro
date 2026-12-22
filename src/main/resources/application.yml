@@ -2,5 +2,5 @@ spring:
   application:
     name: wvp
   profiles:
-    active: standalone
+    active: dev
 

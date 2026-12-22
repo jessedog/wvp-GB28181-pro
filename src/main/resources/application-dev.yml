@@ -22,16 +22,16 @@ spring:
       # [可选] 数据库 DB
       database: 7
       # [可选] 访问密码,若你的redis服务器没有设置密码，就不需要用密码去连接
-      password: luna
+#      password:
       # [可选] 超时时间
       timeout: 10000
   # mysql数据源
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3306/wvp273数据库统合?useUnicode=true&characterEncoding=UTF8&rewriteBatchedStatements=true&serverTimezone=PRC&useSSL=false&allowMultiQueries=true&allowPublicKeyRetrieval=true
-    username: root
-    password: 12345678
+    url: jdbc:mysql://rm-bp1252v29mit1w38r9o.mysql.rds.aliyuncs.com:3306/wvp?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: gdzx_dev
+    password: uestc208
   # h2数据库
   #  datasource:
   #    driver-class-name: org.h2.Driver
@@ -65,34 +65,42 @@ server:
 # 作为28181服务器的配置
 sip:
   # [可选] 28181服务监听的端口
-  port: 8116
+  port: 25060
   # 根据国标6.1.2中规定，domain宜采用ID统一编码的前十位编码。国标附录D中定义前8位为中心编码（由省级、市级、区级、基层编号组成，参照GB/T 2260-2007）
   # 后两位为行业编码，定义参照附录D.3
   # 3701020049标识山东济南历下区 信息行业接入
   # [可选]
-  domain: 4101050000
+  domain: 5101080049
   # [可选]
-  id: 41010500002000000001
+  id: 51010800492000000001
   # [可选] 公共认证密码 移除密码将必须提前添加设备才能通过认证
-  password: 12345678
+  password: uestc203
   # 是否存储alarm信息
   alarm: false
 
 #zlm 默认服务器配置
 media:
-  id: zlmediakit-local
+  id: XwFtVZrtZbHJq4UV
   # [必须修改] zlm服务器的内网IP
-  ip: 192.168.1.10
+  ip: 192.168.3.188
+  hook-ip: 192.168.3.48
   # [必须修改] zlm服务器的http.port
-  http-port: 9092
+  http-port: 8080
+  # 摄像头发送媒体流的目标IP
+  sdp-ip: 192.168.3.188
+  # 播放器访问流媒体的IP
+  stream-ip: 192.168.3.188
   # [必选选] zlm服务器的hook.admin_params=secret
-  secret: TWSYFgYJOQWB4ftgeYut8DW4wbs7pQnj
+  secret: 04050a6330efc93ae901f998dae03e04
+  auto-config: true
+  record-day: 10
+  record-path: /opt/media/bin/www/record
   # 启用多端口模式, 多端口模式使用端口区分每路流，兼容性更好。 单端口使用流的ssrc区分， 点播超时建议使用多端口测试
   rtp:
     # [可选] 是否启用多端口模式, 开启后会在portRange范围内选择端口用于媒体流传输
     enable: true
     # [可选] 在此范围内选择端口用于媒体流传输, 必须提前在zlm上配置该属性，不然自动配置此属性可能不成功
-    port-range: 40000,45000 # 端口范围
+    port-range: 20000,29999 # 端口范围
     # [可选] 国标级联在此范围内选择端口发送媒体流,
     send-port-range: 50000,55000 # 端口范围
 # [根据业务需求配置]
@@ -123,3 +131,18 @@ user-settings:
   # 设备心跳时间列表过期时间（小时），默认1，设置为0则永不过期
   device-keepalive-time-ttl-hours: 1
 
+
+# 事件录像独立于云端录制计划。首次启用前在当前库执行 数据库/event-record/V1__event_record.sql。
+event-record:
+  enabled: ${WVP_EVENT_RECORD_ENABLED:true}
+  # 允许调用的 WVP 用户主键，多个用户用英文逗号分隔。开发库 1 为管理员。
+  user-ids: ${WVP_EVENT_RECORD_USER_IDS:1}
+  # 默认前、后录时长（秒）。前录依赖原实时流及 ZLM 已缓存的 GOP。
+  pre-seconds: 5
+  post-seconds: 5
+  # 从预计后录结束开始计算，单位为毫秒。首次检查前预留 MP4 封装时间。
+  verify-delay-ms: 1500
+  verify-retry-ms: 3000
+  verify-timeout-ms: 90000
+  # 实际时长比目标短且超出容差时标记为 PARTIAL，仍允许播放。
+  duration-tolerance-ms: 250
